@@ -1,6 +1,6 @@
 # E-commerce Analytics Platform
 
-The platform owns the Python API, batch pipeline and shared contracts. The [Angular portal](https://github.com/MichalBoczula/ecommerce-analytics-platform-web) and [Terraform root](https://github.com/MichalBoczula/ecommerce-analytics-platform-terraform) live in separate repositories.
+The platform owns the Python API, batch pipeline and shared contracts. The [React portal](https://github.com/MichalBoczula/ecommerce-analytics-platform-web) and [Terraform root](https://github.com/MichalBoczula/ecommerce-analytics-platform-terraform) live in separate repositories.
 
 ## Run locally
 
@@ -24,3 +24,7 @@ uv build
 ```
 
 CI also installs the wheel into a clean environment and constructs the application. The src layout keeps tests separate from the distributed package. See [contracts](contracts/) and [pipeline](pipeline/) for the next boundaries. DuckDB and semantic queries arrive after the first Gold contract.
+
+## Specification-driven development
+
+Start with the [SDD guide](docs/sdd/README.md) for the project baseline, reusable templates and a worked analytics example.
