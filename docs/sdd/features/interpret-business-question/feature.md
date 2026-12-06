@@ -1,6 +1,6 @@
 # F-03 | Turn a business question into an analysis I can inspect and run
 
-Status **Draft** · Owner **Analytics platform and portal** · [KAN-49](https://majk-in-clouds.atlassian.net/browse/KAN-49) · [Product master](../../master.md) · Revision 2026-12-06
+Status **Local implementation in review** · Owner **Analytics platform and portal** · [KAN-49](https://majk-in-clouds.atlassian.net/browse/KAN-49) · [Product master](../../master.md) · Revision 2026-12-06
 
 ## 1. Feature description and scope
 
@@ -153,12 +153,14 @@ Freeze the clock at 2026-12-06T12:00:00Z. Ready outcomes use the November reques
 
 | Criterion | Evidence to collect | PR, commit and run | Result |
 |---|---|---|---|
-| AC-01 | TS-01 candidate equality and call counts | T-01, T-02 pending | Planned |
-| AC-02 | TS-02 frozen-clock tests | T-01 pending | Planned |
-| AC-03 | TS-03–04 clarification and unsupported cases | T-02, T-03 pending | Planned |
-| AC-04 | TS-05–06 paired results and request count | T-05 pending | Planned |
-| AC-05 | TS-07–08 authorization and malformed output | T-02, T-04 pending | Planned |
-| AC-06 | TS-09–11 outage, stale response and keyboard flow | T-03, T-05 pending | Planned |
-| AC-07 | TS-12 versioned offline and live evaluation reports | T-01, T-04 pending | Planned |
+| AC-01 | TS-01 candidate equality and call counts | KAN-50 | Local checks in review |
+| AC-02 | TS-02 frozen-clock tests | KAN-50 | Local checks in review |
+| AC-03 | TS-03–04 clarification and unsupported cases | KAN-50 | Local checks in review |
+| AC-04 | TS-05–06 paired results and request count | KAN-50 | Local checks in review |
+| AC-05 | TS-07–08 authorization and malformed output | KAN-50 | Local checks in review |
+| AC-06 | TS-09–11 outage, stale response and keyboard flow | KAN-50 | Local checks in review |
+| AC-07 | TS-12 versioned offline and live evaluation reports | KAN-50 | Local checks in review |
 
-This PR specifies behavior only. After review, implement against the fake, then verify the Foundry adapter on Azure separately. Disable interpretation to roll back while keeping the manual form available. Link executable test IDs and CI runs here before marking the feature verified.
+[KAN-50](https://majk-in-clouds.atlassian.net/browse/KAN-50) tracks the local implementation and CI links. Verify Foundry on Azure separately. Disable interpretation to roll back while keeping the manual form available. Link executable test IDs and CI runs here before marking the feature verified.
+
+Platform checks are in [test_proposals.py](../../../../tests/test_proposals.py). The provider contract exercises the SDK with a simulated HTTP transport. The web repository covers TS-03, TS-05–06 and TS-09–11 in tests/acceptance/questions.spec.ts on the pinned platform commit. The [offline evaluator](../../../../scripts/evaluate_proposals.py) covers TS-12. Live model evaluation, browser authentication and deployment remain pending. The immutable metric definition lives in the domain module alongside the F-02 resolver. The clock is an injected callable.
