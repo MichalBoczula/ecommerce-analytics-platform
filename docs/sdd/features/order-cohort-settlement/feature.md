@@ -1,6 +1,6 @@
 # F-04 | Track confirmed payments and outstanding invoices for orders placed in a period
 
-Status **Local implementation in review** · Owner **Analytics platform and portal** · [KAN-51](https://majk-in-clouds.atlassian.net/browse/KAN-51) · [Product master](../../master.md) · Revision 2026-12-06
+Status **Local implementation merged** · Owner **Analytics platform and portal** · [KAN-51](https://majk-in-clouds.atlassian.net/browse/KAN-51) · [Product master](../../master.md) · Revision 2026-12-06
 
 ## 1. Feature description and scope
 
@@ -140,7 +140,7 @@ Proposed names below describe responsibilities. Batch publication and analyst re
 
 ## 9. Evidence and completion
 
-[Implementation tracking](https://majk-in-clouds.atlassian.net/browse/KAN-52) covers T-01 through T-04. Platform CI runs pytest, both Airflow DAGs and the existing proposal corpus. Portal CI checks the contract against a pinned platform commit and runs desktop and mobile tests. Review the runs on the respective PRs before acceptance.
+[Implementation tracking](https://majk-in-clouds.atlassian.net/browse/KAN-52) covers T-01 through T-04. Platform CI runs pytest, both Airflow DAGs and the existing proposal corpus. Portal CI checks the contract against a pinned platform commit and runs desktop and mobile tests. Merged [platform #9](https://github.com/MichalBoczula/ecommerce-analytics-platform/pull/9) and [portal #4](https://github.com/MichalBoczula/ecommerce-analytics-platform-web/pull/4) passed [platform CI](https://github.com/MichalBoczula/ecommerce-analytics-platform/actions/runs/47594729379) and [portal CI](https://github.com/MichalBoczula/ecommerce-analytics-platform-web/actions/runs/47594976462) for the synthetic slice.
 
 | Criteria | Scenarios | Executable evidence |
 |---|---|---|

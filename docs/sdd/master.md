@@ -1,6 +1,6 @@
 # E-commerce Analytics Platform | Product specification
 
-Status **Product scope reviewed, F-02 local slice merged, F-01 specification accepted, F-03 local implementation merged, F-04 local implementation in review** · Owner **Analytics platform** · [KAN-46](https://majk-in-clouds.atlassian.net/browse/KAN-46) · [SDD guide](README.md)
+Status **Product scope reviewed, F-02 local slice merged, F-01 specification accepted, F-03 local implementation merged, F-04 local implementation merged, TF-01 specification in review** · Owner **Analytics platform** · [KAN-46](https://majk-in-clouds.atlassian.net/browse/KAN-46) · [SDD guide](README.md)
 
 ## Product outcome
 
@@ -61,6 +61,7 @@ A feature ID identifies a capability. EA numbers identify delivery tasks. One ta
 | F-02 | Compare ordered item value by brand using the manual builder | Gold contract for development, F-01 for integrated delivery | [Feature specification](features/order-value-by-brand/feature.md) |
 | F-03 | Interpret a business question, clarify ambiguity and confirm filters | Metric catalog and the F-02 execution path | [Feature specification](features/interpret-business-question/feature.md) |
 | F-04 | Analyze payments and invoice completion for an order cohort | Validated order keys, current payment state and invoice classification | [Feature specification](features/order-cohort-settlement/feature.md) |
+| TF-01 | Prepare the Azure DEV foundation | Dedicated state backend for live use, F-01 storage isolation and existing reader contracts | [Terraform specification](https://github.com/MichalBoczula/ecommerce-analytics-platform-terraform/blob/272c027fc9edc73462be228b9549e1d79f6f6e16/docs/sdd/features/azure-dev-foundation/feature.md) |
 
 ## Azure acceptance across components
 
@@ -71,16 +72,19 @@ A feature ID identifies a capability. EA numbers identify delivery tasks. One ta
 | MAC-03 | AI release · F-02, F-03 | Confirm the same plan in the form and Ask AI on S1. Rows and totals match. Ambiguous intent prompts clarification before execution. | PL/EN evaluation and paired E2E tests |
 | MAC-04 | Authenticated release · F-02, F-03 | A caller lacking metric access is denied on either path before query execution. | API authorization tests and executor spy |
 | MAC-06 | Settlement report · F-01, F-04 | Query November PLN on C1 and C2 after a late confirmation. Cohort size stays six, confirmed amount changes from 320.00 to 400.00, C2 has two completed invoices and three outstanding. | Paired snapshots, invoice reconciliation and React E2E |
+| MAC-07 | Azure foundation · TF-01 | First apply creates the reviewed DEV inventory. The query identity reads published Gold, is denied staging read and published write. Repeat plan has zero changes. | Sanitized plan, effective role probes, cleanup and repeat plan |
 
 ## Delivery and unresolved decisions
 
+F-02 through F-04 are merged for local synthetic use. F-01 live publication remains pending. [TF-01](https://github.com/MichalBoczula/ecommerce-analytics-platform-terraform/blob/272c027fc9edc73462be228b9549e1d79f6f6e16/docs/sdd/features/azure-dev-foundation/feature.md) proposes the first Azure deployment step, an empty storage and hosting foundation with managed identities. Next come browser sign-in, application delivery, then S1 and C2 publication with authenticated portal checks. MAC-07 covers the foundation. Live data and model evaluation require separate evidence. See the Terraform feature for the proposed network and cost decisions.
+
 Start with EA-01 contracts and the small reference fixture. Develop the publisher, manual query service, resolver and React consumer against those contracts. Integrate locally before enabling Azure, Entra ID and Foundry. Benchmark the same PySpark package in Databricks on demand. Explore incremental processing after validating complete refreshes. Use roughly 100 MB of synthetic inputs for the benchmark. Record refresh duration, cost per successful publication, query latency and token usage separately. Numeric budgets await measurement.
 
-F-02 includes Created and Paid and excludes Cancelled. Synthetic full snapshots use decimal prices and positional line keys. Confirm source dates and a stable key before live incremental ingestion. The data owner must profile cross-domain links before F-04. Refunds, margin and currency conversion await verified data and separate definitions. A change to an MR rule triggers review of every feature referencing its ID. Update affected contracts, scenarios and consumer links in the same change sequence.
+F-02 includes Created and Paid and excludes Cancelled. Synthetic full snapshots use decimal prices and positional line keys. Confirm source dates and a stable key before live incremental ingestion. The data owner must profile cross-domain links before live F-04 exports. Refunds, margin and currency conversion await verified data and separate definitions. A change to an MR rule triggers review of every feature referencing its ID. Update affected contracts, scenarios and consumer links in the same change sequence.
 
 ## Phase 2 · GCP roadmap
 
-**Deferred until the product owner activates Google Cloud as the second cloud.** January 2027 is an indicative start. The calendar alone triggers no provisioning or delivery task. This phase is outside Azure development, CI, deployment and acceptance. Azure acceptance covers MAC-01 through MAC-04 and MAC-06 when the settlement report ships.
+**Deferred until the product owner activates Google Cloud as the second cloud.** January 2027 is an indicative start. The calendar alone triggers no provisioning or delivery task. This phase is outside Azure development, CI, deployment and acceptance. Azure acceptance covers MAC-01 through MAC-04, MAC-06 when the settlement report ships and MAC-07 for the Azure foundation.
 
 | ID | Deferred scope | Activation and evidence |
 |---|---|---|
