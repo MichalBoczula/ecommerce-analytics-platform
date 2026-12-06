@@ -13,6 +13,7 @@ A feature spec should let a business reviewer predict the outcome, a developer l
 | [Feature F-02](features/order-value-by-brand/feature.md) | Review one query from React to Gold, with a manually computed result and failure scenarios. |
 | [Feature F-03](features/interpret-business-question/feature.md) | Review PL/EN question interpretation, clarification and confirmation through F-02. |
 | [Feature F-04](features/order-cohort-settlement/feature.md) | Review payment and invoice counts for an order cohort. |
+| [Infrastructure TF-01](https://github.com/MichalBoczula/ecommerce-analytics-platform-terraform/blob/272c027fc9edc73462be228b9549e1d79f6f6e16/docs/sdd/features/azure-dev-foundation/feature.md) | Review the Azure DEV foundation in the owning Terraform repository. |
 
 ## Workflow
 
