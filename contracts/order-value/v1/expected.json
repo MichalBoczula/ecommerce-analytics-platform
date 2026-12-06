@@ -1,0 +1,22 @@
+{
+  "metric": "ordered_item_value",
+  "group_by": [
+    "brand"
+  ],
+  "currency": "PLN",
+  "start_date": "2026-11-01",
+  "end_date_exclusive": "2026-12-01",
+  "metric_revision": "v1",
+  "snapshot_id": "S1",
+  "rows": [
+    {
+      "brand": "A",
+      "value": "200.00"
+    },
+    {
+      "brand": "B",
+      "value": "130.00"
+    }
+  ],
+  "total": "330.00"
+}

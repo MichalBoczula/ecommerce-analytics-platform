@@ -1,10 +1,10 @@
 # F-02 | Compare ordered item value by brand
 
-Draft for discussion · Owner analytics platform · [Product master](../../master.md) · [SDD review](https://majk-in-clouds.atlassian.net/browse/KAN-46)
+Local implementation in review · Owner analytics platform · [Product master](../../master.md) · [SDD review](https://majk-in-clouds.atlassian.net/browse/KAN-46)
 
 **Release scope** — Azure MVP with DuckDB. Local tests use the same engine and synthetic Gold. In Azure the API reads a published Parquet snapshot from ADLS Gen2. Acceptance requires only the local and Azure paths.
 
-This feature spans several future tasks. EA-01 covers the versioned contracts and reference data. The endpoint, pipeline and connected screen below are proposed designs. No implementation evidence is claimed.
+This slice implements the F-02 contract, synthetic publisher and manual analysis. The generic DSL, production ingestion and Azure deployment remain separate tasks. See [delivery evidence](https://majk-in-clouds.atlassian.net/browse/KAN-47).
 
 ## User outcome and scope
 
@@ -21,7 +21,7 @@ As a sales analyst, I want the value of ordered items by brand in PLN for Novemb
 
 ## Rules and reference data
 
-| ID | Proposed rule |
+| ID | Rule |
 |---|---|
 | BR-01 | Sum quantity × historical unit price per brand at order-item grain. Match exactly one product version per line. Include Created and Paid, exclude Cancelled. |
 | BR-02 | Filter by order creation time in Europe/Warsaw, start inclusive and end exclusive. Require start before end and a single currency. The November fixture uses 1 November through the start of 1 December. |
@@ -38,11 +38,11 @@ As a sales analyst, I want the value of ordered items by brand in PLN for Novemb
 
 Independent expectation for November is A 200.00, B 130.00, total 330.00 PLN. The catalog price of A is now 120.00. O1 has a single payment of 250.00, which plays no role in this calculation. Add a EUR line in a separate currency test.
 
-## Proposed contracts
+## Contracts
 
-The form submits `ordered_item_value`, grouping `brand`, currency `PLN`, start `2026-11-01` and exclusive end `2026-12-01`. The backend defines the timezone. Gold supplies an item key, order creation time, status, historical brand and price, quantity and currency. The result includes exact decimal strings, ordered rows, total, currency, snapshot ID, metric revision and freshness. Sort by value descending then brand ascending. Contract owner to settle wire field names, precision and stable item key in EA-01. The [contract directory](../../../../contracts/README.md) currently records intent.
+The form submits `ordered_item_value`, grouping `brand`, currency `PLN`, start `2026-11-01` and exclusive end `2026-12-01`. The backend defines the timezone. Gold supplies an item key, order creation time, status, historical brand and price, quantity and currency. The result includes exact decimal strings, ordered rows, total, currency, snapshot ID, metric revision and freshness. Sort by value descending then brand ascending. The [versioned contract](../../../../contracts/order-value/v1/openapi.json) defines the wire fields. Gold uses DECIMAL(18,2) and the order ID plus zero-based line index within a full snapshot.
 
-### Proposed wire example
+### Wire example
 
 `POST /api/v1/analyses` with authenticated caller context supplied by the backend. The example represents a resolved metric selection from the form. EA-01 will specify how the technical DSL maps to the same logical plan.
 
@@ -61,6 +61,9 @@ Illustrative success response for the synthetic fixture. The timestamp is the pu
 ```json
 {
   "metric": "ordered_item_value",
+  "group_by": ["brand"],
+  "start_date": "2026-11-01",
+  "end_date_exclusive": "2026-12-01",
   "metric_revision": "v1",
   "snapshot_id": "S1",
   "published_at": "2026-12-02T09:00:00Z",
@@ -72,15 +75,15 @@ Illustrative success response for the synthetic fixture. The timestamp is the pu
 
 ## Flow through objects
 
-Names below describe proposed responsibilities. The two triggers are independent.
+Names below describe the local flow. The two triggers are independent.
 
 | Step | Layer and object | Input → output | Error or side effect |
 |---|---|---|---|
 | B1 | Airflow DAG → PySpark transform | Orders and versions → historical items in Gold | Missing or duplicate version aborts publication (BR-01). |
 | B2 | Snapshot publisher | Validated Gold → Parquet and manifest | On failure leave current unchanged (BR-03). |
-| F1 | AnalysisPage.onSubmit → useAnalysisFacade.run → AnalysisRepository.run | Form → structured request | Show loading and retain draft on failure. |
+| F1 | AnalysisForm.onSubmit → useAnalysisFacade.run → AnalysisRepository.run | Form → structured request | Show loading and retain draft on failure. |
 | F2 | FastAPI route → AnalysisService.run_analysis | DTO and trusted caller → application input | Reject invalid structure and unauthenticated caller. |
-| F3 | AnalysisService → AccessPolicy.ensure_allowed → MetricResolver.build_plan | Metric, grouping and dates → authorized logical plan | Deny access or unsupported grouping before execution (BR-02, BR-04). |
+| F3 | AnalysisService role check → domain.resolve | Metric, grouping and dates → authorized logical plan | Deny access or unsupported grouping before execution (BR-02, BR-04). |
 | F4 | AnalysisService → SnapshotReader.get_published → manifest adapter | Published pointer → pinned snapshot | Missing snapshot returns unavailable (BR-03, BR-05). |
 | F5 | QueryExecutor.execute → DuckDbQueryExecutor.execute | Plan and snapshot → grouped exact values | A read failure produces an error. No write or refresh. |
 | F6 | Response mapper → facade → chart and table | Result → one shared set of rows and provenance | Empty rows display an empty state (BR-05). |
@@ -89,7 +92,7 @@ Names below describe proposed responsibilities. The two triggers are independent
 
 ## Acceptance criteria and scenarios
 
-The criteria describe behavior. Each scenario supplies a concrete way to prove it. All are planned.
+The criteria describe behavior. Each scenario supplies a concrete way to prove it. The delivery matrix below identifies the executable checks.
 
 | Criterion | Rule | Outcome |
 |---|---|---|
@@ -122,4 +125,8 @@ The criteria describe behavior. Each scenario supplies a concrete way to prove i
 | T-03 | Application service, route and DuckDB adapter | T-01, use fixture while pipeline is built | Service and adapter tests TS-01–03, TS-05–07 and TS-09 |
 | T-04 | React facade, form and result components | T-01 for mock, T-02 and T-03 for integrated run | TS-08 against the published fixture |
 
-No Terraform change is needed for the local slice. Link test paths and CI runs as tasks land. Before accepting the feature, settle the contract questions and confirm inclusion of Created orders with the metric owner. Measure end-to-end behavior on the same fixture after integrating the producer and consumers.
+No Terraform change is needed for the local slice. Link test paths and CI runs as tasks land. This implementation follows the reviewed Created and Paid rule. Measure end-to-end behavior on the same fixture after integrating the producer and consumers.
+
+## Local delivery
+
+TS-01 through TS-07 and TS-09 are covered in [platform tests](../../../../tests/test_analysis.py). TS-08 is exercised in the [React repository](https://github.com/MichalBoczula/ecommerce-analytics-platform-web) by tests/acceptance/analysis.spec.ts against the pinned platform commit. CI evidence for both PRs lives on KAN-47. Live Entra and ADLS integration remains pending Azure acceptance. The synthetic demo runs with an isolated identity on loopback after Spark stops.

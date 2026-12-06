@@ -1,0 +1,11 @@
+{
+  "brand": "VARCHAR",
+  "created_at": "TIMESTAMP WITH TIME ZONE",
+  "currency": "VARCHAR",
+  "line_index": "INTEGER",
+  "order_id": "VARCHAR",
+  "product_version_id": "VARCHAR",
+  "quantity": "INTEGER",
+  "status": "VARCHAR",
+  "unit_price": "DECIMAL(18,2)"
+}
