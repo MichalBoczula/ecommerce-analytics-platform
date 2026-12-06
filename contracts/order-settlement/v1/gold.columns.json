@@ -1,0 +1,14 @@
+{
+  "amount_minor": "BIGINT",
+  "amount_mismatch": "BOOLEAN",
+  "cancelled_with_confirmation": "BOOLEAN",
+  "created_at": "TIMESTAMP WITH TIME ZONE",
+  "created_with_confirmation": "BOOLEAN",
+  "currency": "VARCHAR",
+  "invoice": "VARCHAR",
+  "invoice_without_confirmation": "BOOLEAN",
+  "order_id": "VARCHAR",
+  "paid_without_confirmation": "BOOLEAN",
+  "payment_status": "VARCHAR",
+  "status": "VARCHAR"
+}

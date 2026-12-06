@@ -1,0 +1,114 @@
+{
+  "$defs": {
+    "Exports": {
+      "additionalProperties": false,
+      "properties": {
+        "invoices": {
+          "$ref": "#/$defs/Window"
+        },
+        "orders": {
+          "$ref": "#/$defs/Window"
+        },
+        "payments": {
+          "$ref": "#/$defs/Window"
+        },
+        "versions": {
+          "$ref": "#/$defs/Window"
+        }
+      },
+      "required": [
+        "orders",
+        "versions",
+        "payments",
+        "invoices"
+      ],
+      "title": "Exports",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "batch_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Batch Id",
+          "type": "string"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "end": {
+          "format": "date-time",
+          "title": "End",
+          "type": "string"
+        },
+        "row_count": {
+          "minimum": 0,
+          "title": "Row Count",
+          "type": "integer"
+        },
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "batch_id",
+        "start",
+        "end",
+        "row_count",
+        "complete"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "exports": {
+      "$ref": "#/$defs/Exports"
+    },
+    "published_at": {
+      "format": "date-time",
+      "title": "Published At",
+      "type": "string"
+    },
+    "row_count": {
+      "minimum": 0,
+      "title": "Row Count",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "order-settlement.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "snapshot_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Snapshot Id",
+      "type": "string"
+    },
+    "source_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Source Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "published_at",
+    "exports",
+    "row_count",
+    "sha256",
+    "source_sha256"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

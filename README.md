@@ -42,3 +42,16 @@ The loopback demo uses a deterministic bilingual interpreter with a limited voca
 The packaged API requires the same delegated access as manual analysis. Interpretation is disabled until ANALYTICS_FOUNDRY_RESOURCE (Azure OpenAI resource name) and ANALYTICS_FOUNDRY_DEPLOYMENT are configured. Choose a deployment supporting [structured Responses](https://learn.microsoft.com/en-us/azure/cognitive-services/openai/chatgpt-quickstart). The adapter uses DefaultAzureCredential, a 15-second SDK timeout, 1024 output tokens and zero SDK retries. The model sees the question and locale. Use questions without personal details. The application audit logger analytics.proposals emits metadata at INFO. Keep HTTP payload logging disabled. Remove deployment configuration and restart to disable model calls. Manual analysis stays available.
 
 Run `uv run --locked python -m scripts.evaluate_proposals` to check the fixed corpus offline. Add `--live` explicitly to send 20 synthetic questions to a configured Azure deployment with an authorized identity, which incurs model costs. The report compares structured results with frozen Warsaw dates. Live acceptance requires 9/10 per language and zero false ready responses. This pilot is small, and a schema-valid interpretation can still misread intent. Review each proposal before running it. The demo and CI use no live model.
+
+## Settlement report
+
+The loopback demo also publishes C2 and stops Spark before serving the manual settlement endpoint. In the portal choose Payments & invoices. November 2026 in PLN yields six eligible orders, five confirmations for 400.00 PLN, two completed invoices and three outstanding. See the [specification](docs/sdd/features/order-cohort-settlement/feature.md) and [contract examples](contracts/order-settlement/v1/).
+
+For a standalone replay on a POSIX host with Java 21, use a fresh directory.
+
+```sh
+uv run --locked --group pipeline python -m pipeline.settlement --root .gold --fixture C1
+uv run --locked --group pipeline python -m pipeline.settlement --root .gold --fixture C2
+```
+
+The Airflow DAG publish_synthetic_settlement runs the same C2 command. The fixtures use fixed synthetic observation and publication times. Replay of the same current version is idempotent. The publisher checks the declared export windows and counts, validates joins in memory for small inputs and uses Spark for grouping and joining. A file lock serializes pointer replacement on one host. A failed refresh leaves the previous pointer. To repeat the C1 to C2 exercise use a fresh root. Gold lives under order-settlement/v1, with current.json and snapshots/<id>/{manifest.json,orders.parquet}. The API uses the existing local or Azure reader configuration and checks the manifest, checksum, grain and schema. It reads a maximum of 128 MiB per snapshot into memory per request. Store access must be limited to trusted publishers. Live extraction, ADLS writes, distributed concurrency and operational rollback remain part of F-01 and T-05.
