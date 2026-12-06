@@ -1,6 +1,6 @@
 # F-03 | Turn a business question into an analysis I can inspect and run
 
-Status **Local implementation in review** · Owner **Analytics platform and portal** · [KAN-49](https://majk-in-clouds.atlassian.net/browse/KAN-49) · [Product master](../../master.md) · Revision 2026-12-06
+Status **Local implementation merged** · Owner **Analytics platform and portal** · [KAN-49](https://majk-in-clouds.atlassian.net/browse/KAN-49) · [Product master](../../master.md) · Revision 2026-12-06
 
 ## 1. Feature description and scope
 
@@ -153,13 +153,13 @@ Freeze the clock at 2026-12-06T12:00:00Z. Ready outcomes use the November reques
 
 | Criterion | Evidence to collect | PR, commit and run | Result |
 |---|---|---|---|
-| AC-01 | TS-01 candidate equality and call counts | KAN-50 | Local checks in review |
-| AC-02 | TS-02 frozen-clock tests | KAN-50 | Local checks in review |
-| AC-03 | TS-03–04 clarification and unsupported cases | KAN-50 | Local checks in review |
-| AC-04 | TS-05–06 paired results and request count | KAN-50 | Local checks in review |
-| AC-05 | TS-07–08 authorization and malformed output | KAN-50 | Local checks in review |
-| AC-06 | TS-09–11 outage, stale response and keyboard flow | KAN-50 | Local checks in review |
-| AC-07 | TS-12 versioned offline and live evaluation reports | KAN-50 | Local checks in review |
+| AC-01 | TS-01 candidate equality and call counts | KAN-50 | Local checks passed |
+| AC-02 | TS-02 frozen-clock tests | KAN-50 | Local checks passed |
+| AC-03 | TS-03–04 clarification and unsupported cases | KAN-50 | Local checks passed |
+| AC-04 | TS-05–06 paired results and request count | KAN-50 | Local checks passed |
+| AC-05 | TS-07–08 authorization and malformed output | KAN-50 | Local checks passed |
+| AC-06 | TS-09–11 outage, stale response and keyboard flow | KAN-50 | Local checks passed |
+| AC-07 | TS-12 versioned offline and live evaluation reports | KAN-50 | Offline passed, live pending |
 
 [KAN-50](https://majk-in-clouds.atlassian.net/browse/KAN-50) tracks the local implementation and CI links. Verify Foundry on Azure separately. Disable interpretation to roll back while keeping the manual form available. Link executable test IDs and CI runs here before marking the feature verified.
 

@@ -1,12 +1,12 @@
 # E-commerce Analytics Platform | Product specification
 
-Status **Product scope reviewed, F-02 local slice merged, F-01 specification accepted, F-03 local implementation in review** · Owner **Analytics platform** · [KAN-46](https://majk-in-clouds.atlassian.net/browse/KAN-46) · [SDD guide](README.md)
+Status **Product scope reviewed, F-02 local slice merged, F-01 specification accepted, F-03 local implementation merged, F-04 specification in review** · Owner **Analytics platform** · [KAN-46](https://majk-in-clouds.atlassian.net/browse/KAN-46) · [SDD guide](README.md)
 
 ## Product outcome
 
 A commerce analyst can compare store performance across periods and brands, inspect how a number was calculated and repeat the analysis on a known version of the data. The first release answers a concrete question. Which brands led by the value of items ordered in November, in PLN? A later release lets the analyst ask the same question in Polish or English and edit the interpreted filters before running it.
 
-**Setup baseline.** EA-0 delivered FastAPI liveness, a React workspace with two selectable modes and a Terraform configuration that validates. F-02 adds a local synthetic publisher and connected manual analysis in [KAN-47](https://majk-in-clouds.atlassian.net/browse/KAN-47). A live pipeline, model and cloud deployment remain future work. The sections below specify target behavior. [EA-0](https://majk-in-clouds.atlassian.net/browse/KAN-44) records the setup evidence.
+**Setup baseline.** EA-0 delivered FastAPI liveness, a React workspace with two selectable modes and a Terraform configuration that validates. F-02 adds a local synthetic publisher and connected manual analysis in [KAN-47](https://majk-in-clouds.atlassian.net/browse/KAN-47). F-03 adds local bilingual proposals and an optional Foundry adapter. Live ingestion, model evaluation and cloud deployment remain future work. The sections below specify target behavior. [EA-0](https://majk-in-clouds.atlassian.net/browse/KAN-44) records the setup evidence.
 
 ## Phase 1 · Azure MVP
 
@@ -60,7 +60,7 @@ A feature ID identifies a capability. EA numbers identify delivery tasks. One ta
 | F-01 | Publish a complete dataset and recover from a failed refresh | Source contracts and quality checks | [Feature specification](features/publish-order-items/feature.md) |
 | F-02 | Compare ordered item value by brand using the manual builder | Gold contract for development, F-01 for integrated delivery | [Feature specification](features/order-value-by-brand/feature.md) |
 | F-03 | Interpret a business question, clarify ambiguity and confirm filters | Metric catalog and the F-02 execution path | [Feature specification](features/interpret-business-question/feature.md) |
-| F-04 | Analyze payments and invoice completion for an order cohort | Validated cross-domain keys and payment time semantics | Planned |
+| F-04 | Analyze payments and invoice completion for an order cohort | Validated order keys, current payment state and invoice classification | [Feature specification](features/order-cohort-settlement/feature.md) |
 
 ## Azure acceptance across components
 
@@ -70,6 +70,7 @@ A feature ID identifies a capability. EA numbers identify delivery tasks. One ta
 | MAC-02 | Recovery · F-01, F-02 | Fail S2 validation during refresh. An in-flight and a subsequent query both use complete S1. With no previous version the portal shows unavailable. | Failure injection and manifest assertions |
 | MAC-03 | AI release · F-02, F-03 | Confirm the same plan in the form and Ask AI on S1. Rows and totals match. Ambiguous intent prompts clarification before execution. | PL/EN evaluation and paired E2E tests |
 | MAC-04 | Authenticated release · F-02, F-03 | A caller lacking metric access is denied on either path before query execution. | API authorization tests and executor spy |
+| MAC-06 | Settlement report · F-01, F-04 | Query November PLN on C1 and C2 after a late confirmation. Cohort size stays six, confirmed amount changes from 320.00 to 400.00, C2 has two completed invoices and three outstanding. | Paired snapshots, invoice reconciliation and React E2E |
 
 ## Delivery and unresolved decisions
 
@@ -79,7 +80,7 @@ F-02 includes Created and Paid and excludes Cancelled. Synthetic full snapshots 
 
 ## Phase 2 · GCP roadmap
 
-**Deferred until the product owner activates Google Cloud as the second cloud.** January 2027 is an indicative start. The calendar alone triggers no provisioning or delivery task. This phase is outside Azure development, CI, deployment and acceptance. Phase 1 can ship with MAC-01 through MAC-04 and its Azure checks.
+**Deferred until the product owner activates Google Cloud as the second cloud.** January 2027 is an indicative start. The calendar alone triggers no provisioning or delivery task. This phase is outside Azure development, CI, deployment and acceptance. Azure acceptance covers MAC-01 through MAC-04 and MAC-06 when the settlement report ships.
 
 | ID | Deferred scope | Activation and evidence |
 |---|---|---|

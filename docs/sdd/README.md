@@ -12,6 +12,7 @@ A feature spec should let a business reviewer predict the outcome, a developer l
 | [Feature F-01](features/publish-order-items/feature.md) | Review recoverable publication of order items for the Azure MVP. |
 | [Feature F-02](features/order-value-by-brand/feature.md) | Review one query from React to Gold, with a manually computed result and failure scenarios. |
 | [Feature F-03](features/interpret-business-question/feature.md) | Review PL/EN question interpretation, clarification and confirmation through F-02. |
+| [Feature F-04](features/order-cohort-settlement/feature.md) | Review payment and invoice counts for an order cohort. |
 
 ## Workflow
 
