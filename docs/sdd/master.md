@@ -1,6 +1,6 @@
 # E-commerce Analytics Platform | Product specification
 
-Status **Product scope reviewed, F-02 implementation in review** · Owner **Analytics platform** · [KAN-46](https://majk-in-clouds.atlassian.net/browse/KAN-46) · [SDD guide](README.md)
+Status **Product scope reviewed, F-02 local slice merged, F-01 specification in review** · Owner **Analytics platform** · [KAN-46](https://majk-in-clouds.atlassian.net/browse/KAN-46) · [SDD guide](README.md)
 
 ## Product outcome
 
@@ -57,7 +57,7 @@ A feature ID identifies a capability. EA numbers identify delivery tasks. One ta
 
 | ID | Capability | Depends on | Specification |
 |---|---|---|---|
-| F-01 | Publish a complete dataset and recover from a failed refresh | Source contracts and quality checks | Planned |
+| F-01 | Publish a complete dataset and recover from a failed refresh | Source contracts and quality checks | [Feature specification](features/publish-order-items/feature.md) |
 | F-02 | Compare ordered item value by brand using the manual builder | Gold contract for development, F-01 for integrated delivery | [Feature specification](features/order-value-by-brand/feature.md) |
 | F-03 | Interpret a business question, clarify ambiguity and confirm filters | Metric catalog and the F-02 execution path | Planned |
 | F-04 | Analyze payments and invoice completion for an order cohort | Validated cross-domain keys and payment time semantics | Planned |
