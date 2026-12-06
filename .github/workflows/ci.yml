@@ -64,3 +64,5 @@ jobs:
           "$RUNNER_TEMP/airflow/bin/airflow" db migrate
           "$RUNNER_TEMP/airflow/bin/airflow" dags test publish_synthetic_order_items
           test -s .gold/current.json
+          "$RUNNER_TEMP/airflow/bin/airflow" dags test publish_synthetic_settlement
+          test -s .gold/order-settlement/v1/current.json

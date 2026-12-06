@@ -190,6 +190,45 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "InvoiceCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "completed": {
+            "minimum": 0.0,
+            "title": "Completed",
+            "type": "integer"
+          },
+          "failed": {
+            "minimum": 0.0,
+            "title": "Failed",
+            "type": "integer"
+          },
+          "generating": {
+            "minimum": 0.0,
+            "title": "Generating",
+            "type": "integer"
+          },
+          "missing": {
+            "minimum": 0.0,
+            "title": "Missing",
+            "type": "integer"
+          },
+          "outstanding": {
+            "minimum": 0.0,
+            "title": "Outstanding",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "completed",
+          "outstanding",
+          "missing",
+          "generating",
+          "failed"
+        ],
+        "title": "InvoiceCounts",
+        "type": "object"
+      },
       "Locale": {
         "enum": [
           "pl-PL",
@@ -252,6 +291,33 @@
         ],
         "type": "string"
       },
+      "ReconciliationWarning": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "created_with_confirmation",
+              "paid_without_confirmation",
+              "cancelled_with_confirmation",
+              "invoice_without_confirmation",
+              "amount_mismatch"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "order_count": {
+            "exclusiveMinimum": 0.0,
+            "title": "Order Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "order_count"
+        ],
+        "title": "ReconciliationWarning",
+        "type": "object"
+      },
       "Row": {
         "properties": {
           "brand": {
@@ -269,6 +335,126 @@
           "value"
         ],
         "title": "Row",
+        "type": "object"
+      },
+      "SettlementFilters": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "enum": [
+              "PLN",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "end_date_exclusive": {
+            "format": "date",
+            "title": "End Date Exclusive",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date_exclusive",
+          "currency"
+        ],
+        "title": "SettlementFilters",
+        "type": "object"
+      },
+      "SettlementResult": {
+        "additionalProperties": false,
+        "properties": {
+          "cohort_order_count": {
+            "minimum": 0.0,
+            "title": "Cohort Order Count",
+            "type": "integer"
+          },
+          "confirmed_amount": {
+            "pattern": "^[0-9]+\\.[0-9]{2}$",
+            "title": "Confirmed Amount",
+            "type": "string"
+          },
+          "confirmed_order_count": {
+            "minimum": 0.0,
+            "title": "Confirmed Order Count",
+            "type": "integer"
+          },
+          "currency": {
+            "enum": [
+              "PLN",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "end_date_exclusive": {
+            "format": "date",
+            "title": "End Date Exclusive",
+            "type": "string"
+          },
+          "invoices": {
+            "$ref": "#/components/schemas/InvoiceCounts"
+          },
+          "metric_revision": {
+            "const": "v1",
+            "title": "Metric Revision",
+            "type": "string"
+          },
+          "published_at": {
+            "format": "date-time",
+            "title": "Published At",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "source_window_end": {
+            "format": "date-time",
+            "title": "Source Window End",
+            "type": "string"
+          },
+          "source_window_start": {
+            "format": "date-time",
+            "title": "Source Window Start",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ReconciliationWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date_exclusive",
+          "currency",
+          "metric_revision",
+          "snapshot_id",
+          "published_at",
+          "source_window_start",
+          "source_window_end",
+          "cohort_order_count",
+          "confirmed_order_count",
+          "confirmed_amount",
+          "invoices",
+          "warnings"
+        ],
+        "title": "SettlementResult",
         "type": "object"
       },
       "UnsupportedResponse": {
@@ -466,6 +652,58 @@
           }
         ],
         "summary": "Interpret Question"
+      }
+    },
+    "/api/v1/order-cohort-settlements": {
+      "post": {
+        "operationId": "runOrderCohortSettlement",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlementFilters"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Published dataset unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Run Settlement"
       }
     },
     "/health/live": {

@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from ecommerce_analytics_platform.api.analyses import router
 from ecommerce_analytics_platform.api.proposals import router as proposals
+from ecommerce_analytics_platform.api.settlements import router as settlements
 from ecommerce_analytics_platform.application.analysis_service import AnalysisService
 from ecommerce_analytics_platform.application.question_service import QuestionService
 from ecommerce_analytics_platform.infrastructure.foundry import configured_interpreter
@@ -20,6 +21,7 @@ from ecommerce_analytics_platform.infrastructure.gold import (
     PublishedReader,
 )
 from ecommerce_analytics_platform.infrastructure.identity import EntraVerifier
+from ecommerce_analytics_platform.infrastructure.settlement import settlement_service
 
 
 class HealthResponse(BaseModel):
@@ -52,5 +54,7 @@ def create_app() -> FastAPI:
     app.state.authenticate = EntraVerifier(tenant, audience) if tenant and audience else None
     app.state.question_service = QuestionService(None)
     app.include_router(proposals)
+    app.include_router(settlements)
+    app.state.settlement_service = settlement_service(store)
     app.include_router(router)
     return app

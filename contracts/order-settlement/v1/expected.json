@@ -1,0 +1,21 @@
+{
+  "start_date": "2026-11-01",
+  "end_date_exclusive": "2026-12-01",
+  "currency": "PLN",
+  "metric_revision": "v1",
+  "snapshot_id": "C2",
+  "published_at": "2026-12-03T09:00:00Z",
+  "source_window_start": "2026-12-03T08:55:00Z",
+  "source_window_end": "2026-12-03T08:58:00Z",
+  "cohort_order_count": 6,
+  "confirmed_order_count": 5,
+  "confirmed_amount": "400.00",
+  "invoices": {
+    "completed": 2,
+    "outstanding": 3,
+    "missing": 1,
+    "generating": 1,
+    "failed": 1
+  },
+  "warnings": []
+}

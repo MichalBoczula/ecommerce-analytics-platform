@@ -1,6 +1,6 @@
 # F-04 | Track confirmed payments and outstanding invoices for orders placed in a period
 
-Status **Draft for review** · Owner **Analytics platform and portal** · [KAN-51](https://majk-in-clouds.atlassian.net/browse/KAN-51) · [Product master](../../master.md) · Revision 2026-12-06
+Status **Local implementation in review** · Owner **Analytics platform and portal** · [KAN-51](https://majk-in-clouds.atlassian.net/browse/KAN-51) · [Product master](../../master.md) · Revision 2026-12-06
 
 ## 1. Feature description and scope
 
@@ -29,7 +29,7 @@ Start with synthetic data locally and the Azure publication contract. Live sourc
 | BR-06 | Require the existing delegated caller and Analytics.Read role before snapshot resolution. Only allow the fixed report and its three filters. Exclude identity, payment provider references and invoice URLs from Gold and responses. | F-02 authorization and platform owner |
 | BR-07 | A valid empty cohort returns zero counts and amount 0.00. An unpaid cohort has positive cohort count and zero confirmations. No valid snapshot returns 503 without totals. Keep the applied period and publication time visible, including after a failed refresh. | Product and portal owners |
 
-**Proposed reconciliation policy for review.** Count Created + succeeded as confirmed and log the aggregate mismatch count. Count Paid without succeeded in the cohort with zero confirmed contribution and expose a data-quality warning. A Cancelled order with succeeded remains outside the cohort and requires a warning for the selected period and currency. Never label these cases refunded. A completed invoice without a confirmed payment does not enter the invoice denominator. Record the disagreement as a warning. Structural errors in BR-04 fail the refresh. A present payment amount is authoritative even if it differs from the order item total. Flag differences for reconciliation without rewriting amounts.
+**Reconciliation policy for the local implementation.** Count Created + succeeded as confirmed and log the aggregate mismatch count. Count Paid without succeeded in the cohort with zero confirmed contribution and expose a data-quality warning. A Cancelled order with succeeded remains outside the cohort and requires a warning for the selected period and currency. Never label these cases refunded. A completed invoice without a confirmed payment does not enter the invoice denominator. Record the disagreement as a warning. Structural errors in BR-04 fail the refresh. A present payment amount is authoritative even if it differs from the order item total. Flag differences for reconciliation without rewriting amounts.
 
 The product owner should approve the eligibility and warning rules and whether outstanding includes all three unfinished states. The data owner should confirm deployed UUID representations, currency coverage, current-record uniqueness, legacy field behavior and acceptable extraction skew before enabling live sources. Payment documents expose created_at and nullable updated_at. Neither is used as a confirmation timestamp. A separate receipts-by-date report would need a verified event clock.
 
@@ -140,15 +140,15 @@ Proposed names below describe responsibilities. Batch publication and analyst re
 
 ## 9. Evidence and completion
 
-| Criterion | Executable test or manual procedure to add | PR, commit and run | Result |
-|---|---|---|---|
-| AC-01 | TS-01, TS-13 exact sums and cardinality | T-01–03 pending | Planned |
-| AC-02 | TS-02–03 clock and C1/C2 comparison | T-01–03 pending | Planned |
-| AC-03 | TS-04 state partition and reconciliation | T-01–03 pending | Planned |
-| AC-04 | TS-05–06 failure injection and pinning | T-02 pending | Planned |
-| AC-05 | TS-07 warning matrix | T-02/03 pending | Planned |
-| AC-06 | TS-08–09 response and call-count assertions | T-03 pending | Planned |
-| AC-07 | TS-10–11 browser report and screenshots | T-04 pending | Planned |
-| AC-08 | TS-12 existing feature regression | T-03/04 pending | Planned |
+[Implementation tracking](https://majk-in-clouds.atlassian.net/browse/KAN-52) covers T-01 through T-04. Platform CI runs pytest, both Airflow DAGs and the existing proposal corpus. Portal CI checks the contract against a pinned platform commit and runs desktop and mobile tests. Review the runs on the respective PRs before acceptance.
 
-Review scope is documentation. The source links verify code semantics at pinned revisions. Production data, extraction consistency and Azure access remain unverified. Record evidence for the local slice and Azure acceptance separately. Roll back a faulty publication using the F-01 recovery procedure. The separate prefix isolates the existing reports.
+| Criteria | Scenarios | Executable evidence |
+|---|---|---|
+| AC-01–03 | TS-01–04, TS-13 | tests/test_settlement.py · test_cohort and test_reconciliation, contract expected.json |
+| AC-04 | TS-05–06 | test_rejected and test_cohort, including interrupted pointer replacement and a pinned C1 read |
+| AC-05 | TS-07 | test_reconciliation checks five warning codes and unaffected filters |
+| AC-06 | TS-08–09 | test_complete_unpaid, test_cohort and test_access_and_input |
+| AC-07 | TS-10–11 | Portal tests/acceptance/settlement.spec.ts and tests/unit/settlement.spec.ts |
+| AC-08 | TS-12 | Existing analysis and proposal suites, offline evaluation and paired portal CI |
+
+Local scope uses four sealed synthetic projections in one JSON file, normalized in memory before Spark joins. Publication uses a POSIX file lock and atomic rename on one filesystem. Fixture timestamps are simulated. T-05 remains pending F-01 and Azure infrastructure. Source profiling, real extraction consistency, cloud publication and operational rollback need separate evidence.
