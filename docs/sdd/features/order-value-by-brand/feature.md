@@ -1,6 +1,6 @@
 # F-02 | Compare ordered item value by brand
 
-Local implementation in review · Owner analytics platform · [Product master](../../master.md) · [SDD review](https://majk-in-clouds.atlassian.net/browse/KAN-46)
+Local implementation merged · Owner analytics platform · [Product master](../../master.md) · [SDD review](https://majk-in-clouds.atlassian.net/browse/KAN-46)
 
 **Release scope** — Azure MVP with DuckDB. Local tests use the same engine and synthetic Gold. In Azure the API reads a published Parquet snapshot from ADLS Gen2. Acceptance requires only the local and Azure paths.
 

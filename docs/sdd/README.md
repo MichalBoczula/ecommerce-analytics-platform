@@ -9,6 +9,7 @@ A feature spec should let a business reviewer predict the outcome, a developer l
 | [Master template](templates/master.md) | Copy once per product. Record stable architecture, technology, conventions and ownership. |
 | [Product master](master.md) | Product outcomes, HLD, feature index and shared decisions for the platform, web and infrastructure repositories. |
 | [Feature template](templates/feature.md) | Copy for one observable capability. Keep requirements, object design, tests and tasks together while they fit comfortably. |
+| [Feature F-01](features/publish-order-items/feature.md) | Review recoverable publication of order items for the Azure MVP. |
 | [Feature F-02](features/order-value-by-brand/feature.md) | Review one query from React to Gold, with a manually computed result and failure scenarios. |
 
 ## Workflow
