@@ -1,12 +1,12 @@
 # E-commerce Analytics Platform | Product specification
 
-Status **Draft for review** · Owner **Analytics platform** · [KAN-46](https://majk-in-clouds.atlassian.net/browse/KAN-46) · [SDD guide](README.md)
+Status **Product scope reviewed, F-02 implementation in review** · Owner **Analytics platform** · [KAN-46](https://majk-in-clouds.atlassian.net/browse/KAN-46) · [SDD guide](README.md)
 
 ## Product outcome
 
 A commerce analyst can compare store performance across periods and brands, inspect how a number was calculated and repeat the analysis on a known version of the data. The first release answers a concrete question. Which brands led by the value of items ordered in November, in PLN? A later release lets the analyst ask the same question in Polish or English and edit the interpreted filters before running it.
 
-**Current baseline.** EA-0 delivered FastAPI liveness, a React workspace with two selectable modes and a Terraform configuration that validates. No analytics pipeline, query endpoint, model or cloud deployment is connected. The sections below specify target behavior. [EA-0](https://majk-in-clouds.atlassian.net/browse/KAN-44) records the setup evidence.
+**Setup baseline.** EA-0 delivered FastAPI liveness, a React workspace with two selectable modes and a Terraform configuration that validates. F-02 adds a local synthetic publisher and connected manual analysis in [KAN-47](https://majk-in-clouds.atlassian.net/browse/KAN-47). A live pipeline, model and cloud deployment remain future work. The sections below specify target behavior. [EA-0](https://majk-in-clouds.atlassian.net/browse/KAN-44) records the setup evidence.
 
 ## Phase 1 · Azure MVP
 
@@ -75,7 +75,7 @@ A feature ID identifies a capability. EA numbers identify delivery tasks. One ta
 
 Start with EA-01 contracts and the small reference fixture. Develop the publisher, manual query service, resolver and React consumer against those contracts. Integrate locally before enabling Azure, Entra ID and Foundry. Benchmark the same PySpark package in Databricks on demand. Explore incremental processing after validating complete refreshes. Use roughly 100 MB of synthetic inputs for the benchmark. Record refresh duration, cost per successful publication, query latency and token usage separately. Numeric budgets await measurement.
 
-The metric owner must confirm qualifying order statuses. The platform owner must confirm precision, stable line keys and source dates. The data owner must profile cross-domain links before F-04. Refunds, margin and currency conversion await verified data and separate definitions. A change to an MR rule triggers review of every feature referencing its ID. Update affected contracts, scenarios and consumer links in the same change sequence.
+F-02 includes Created and Paid and excludes Cancelled. Synthetic full snapshots use decimal prices and positional line keys. Confirm source dates and a stable key before live incremental ingestion. The data owner must profile cross-domain links before F-04. Refunds, margin and currency conversion await verified data and separate definitions. A change to an MR rule triggers review of every feature referencing its ID. Update affected contracts, scenarios and consumer links in the same change sequence.
 
 ## Phase 2 · GCP roadmap
 
