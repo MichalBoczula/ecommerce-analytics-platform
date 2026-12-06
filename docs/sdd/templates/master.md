@@ -1,4 +1,4 @@
-# <Product> | Project baseline
+# <Product> | Product master
 
 Owner <team> · Revision <date or commit> · Status <draft or accepted>
 
@@ -24,3 +24,19 @@ Identify the composition root, who owns state, where validation occurs and which
 - Record identity and authorization boundaries, data sensitivity, logging rules and relevant cost or performance budgets.
 - Link local setup, test commands, CI workflows, delivery environments and rollback guidance.
 - Define what evidence earns verified status. Name the owner of unresolved architectural decisions.
+
+## Feature index and shared rules
+
+| Feature ID | User outcome | Dependencies | Specification |
+|---|---|---|---|
+| F-01 | <observable capability> | <contracts or features> | <link to features/slug/feature.md or planned> |
+
+| Rule | Shared invariant | Owner | Affected features |
+|---|---|---|---|
+| MR-01 | <product-wide rule> | <team> | F-01 |
+
+## Product acceptance
+
+| ID | Release and features | Cross-feature scenario | Evidence |
+|---|---|---|---|
+| MAC-01 | <milestone and feature IDs> | <trigger and observable outcome> | <integration or E2E evidence> |

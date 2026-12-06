@@ -1,0 +1,79 @@
+# E-commerce Analytics Platform | Product specification
+
+Status **Draft for review** · Owner **Analytics platform** · [KAN-46](https://majk-in-clouds.atlassian.net/browse/KAN-46) · [SDD guide](README.md)
+
+## Product outcome
+
+A commerce analyst can compare store performance across periods and brands, inspect how a number was calculated and repeat the analysis on a known version of the data. The first release answers a concrete question. Which brands led by the value of items ordered in November, in PLN? A later release lets the analyst ask the same question in Polish or English and edit the interpreted filters before running it.
+
+**Current baseline.** EA-0 delivered FastAPI liveness, a React workspace with two selectable modes and a Terraform configuration that validates. No analytics pipeline, query endpoint, model or cloud deployment is connected. The sections below specify target behavior. [EA-0](https://majk-in-clouds.atlassian.net/browse/KAN-44) records the setup evidence.
+
+## High-level design
+
+Two independent triggers meet at a published dataset. The operator refreshes data. The analyst queries a complete version while batch compute can remain stopped.
+
+```mermaid
+flowchart TD
+    sources["Four commerce domains"] --> batch["Airflow and PySpark"]
+    batch --> quality{"Gold checks pass?"}
+    quality -->|Yes| publish["Publish snapshot"]
+    quality -->|No| retain["Keep previous snapshot"]
+    publish --> gold["Published Gold"]
+    retain --> gold
+    gold --> duck["DuckDB"]
+    gold -->|Optional batch copy| bq["BigQuery"]
+    form["React form"] --> service["Analysis service"]
+    ai["Ask AI"] --> interpret["Interpret and confirm"]
+    interpret --> form
+    service -->|First adapter| duck
+    service -->|Later adapter| bq
+```
+
+If the first publication fails, there is no previous version. The API reports unavailability. BigQuery has an independent publication pointer. Compare adapters only when both can serve the requested version.
+
+| Repository and owner | Architecture and technology | Boundary |
+|---|---|---|
+| [Platform API](../../README.md) | Python 3.12, FastAPI, Pydantic. Thin routes call application services, domain policies validate meaning, typed ports isolate adapters. | Owns permissions, the metric catalog, query plans and results. Only the composition root selects DuckDB, Foundry or BigQuery. |
+| [Pipeline in platform](../../pipeline/README.md) | Airflow runs extraction and PySpark transformations. Bronze preserves selected source fields. Silver normalizes keys and types. Gold models facts and dimensions. Delta tables are exported to independent Parquet snapshots. | Reads Products from SQL Server and Users, Orders/Invoice and Payments from MongoDB. Separate batch environment. Start with Orders and product versions. |
+| [React portal](https://github.com/MichalBoczula/ecommerce-analytics-platform-web) | React 19, TypeScript, Vite, Redux Toolkit, MUI. A facade hook connects presentation components to state and an API adapter. | Owns form drafts and presentation. Chart and table consume one response. |
+| [Terraform](https://github.com/MichalBoczula/ecommerce-analytics-platform-terraform) | Azure France Central, ADLS Gen2, ACA and identities. Optional Databricks Jobs and a separate GCP configuration. | Owns resources and access grants. Runtime releases and dataset publication are independent. |
+
+## Shared rules and contract ownership
+
+| ID | Product rule | Owner |
+|---|---|---|
+| MR-01 | Each metric has one versioned definition with grain, units, relevant clock, permitted groupings and status policy. Use exact money and explicit currency. | Domain and metric catalog |
+| MR-02 | Each analysis pins one complete Gold snapshot. A failed refresh leaves the last complete snapshot available. Responses identify the snapshot, publication time and metric revision. | Publisher and analysis service |
+| MR-03 | Form and confirmed AI proposals use the same authorization and plan validation. The model proposes structured fields. The backend controls identifiers and computes amounts. | API and application services |
+| MR-04 | A valid empty result, invalid input, denied access and unavailable data have distinct outcomes. The portal preserves the user's filters and identifies the outcome. | API contract and React |
+| MR-05 | Results for an identical plan, metric revision and snapshot agree across adapters, including decimals, nulls and ordering. | Execution adapters |
+
+[Contracts](../../contracts/README.md) will own the Gold schema and manifest, technical DSL for the builder, business DSL for metric selection, logical plan and OpenAPI. EA-01 defines the first schemas and fixture. The pipeline produces Gold, the API consumes it and the portal consumes OpenAPI. Consumer PRs reference the reviewed contract revision. Source identities are read-only and the API reads published Gold only. Use synthetic data for cross-cloud tests. Exclude personal data from prompts, fixtures and logs.
+
+## Feature index
+
+A feature ID identifies a capability. EA numbers identify delivery tasks. One task can support multiple capabilities. Create a feature file when its behavior is ready for design review.
+
+| ID | Capability | Depends on | Specification |
+|---|---|---|---|
+| F-01 | Publish a complete dataset and recover from a failed refresh | Source contracts and quality checks | Planned |
+| F-02 | Compare ordered item value by brand using the manual builder | Gold contract for development, F-01 for integrated delivery | [Feature specification](features/order-value-by-brand/feature.md) |
+| F-03 | Interpret a business question, clarify ambiguity and confirm filters | Metric catalog and the F-02 execution path | Planned |
+| F-04 | Analyze payments and invoice completion for an order cohort | Validated cross-domain keys and payment time semantics | Planned |
+| F-05 | Run the same analysis on BigQuery | Published Parquet, verified transfer and equivalent dialect | Planned |
+
+## Product acceptance across components
+
+| ID | Scope | Scenario and expected outcome | Evidence to collect |
+|---|---|---|---|
+| MAC-01 | Local vertical slice · F-01, F-02 | Publish S1, stop Spark and run the November fixture from React. The chart and table show A 200.00 and B 130.00 PLN, total 330.00, on S1. | Pipeline integration, API contract and Playwright on one fixture |
+| MAC-02 | Recovery · F-01, F-02 | Fail S2 validation during refresh. An in-flight and a subsequent query both use complete S1. With no previous version the portal shows unavailable. | Failure injection and manifest assertions |
+| MAC-03 | AI release · F-02, F-03 | Confirm the same plan in the form and Ask AI on S1. Rows and totals match. Ambiguous intent prompts clarification before execution. | PL/EN evaluation and paired E2E tests |
+| MAC-04 | Authenticated release · F-02, F-03 | A caller lacking metric access is denied on either path before query execution. | API authorization tests and executor spy |
+| MAC-05 | Multi-cloud release · F-02, F-05 | Run ten reference questions with identical versions. Both adapters return the same normalized results. | Parity report with snapshot IDs and billed bytes |
+
+## Delivery and unresolved decisions
+
+Start with EA-01 contracts and the small reference fixture. Develop the publisher, manual query service, resolver and React consumer against those contracts. Integrate locally before enabling Azure, Entra ID and Foundry. Benchmark the same PySpark package in Databricks on demand. Add BigQuery and incremental processing after validating complete refreshes. Use roughly 100 MB of synthetic inputs for the benchmark. Record refresh duration, cost per successful publication, query latency and token usage separately. Numeric budgets await measurement.
+
+The metric owner must confirm qualifying order statuses. The platform owner must confirm precision, stable line keys and source dates. The data owner must profile cross-domain links before F-04. Refunds, margin and currency conversion await verified data and separate definitions. A change to an MR rule triggers review of every feature referencing its ID. Update affected contracts, scenarios and consumer links in the same change sequence.

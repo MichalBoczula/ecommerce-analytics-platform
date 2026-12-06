@@ -27,4 +27,4 @@ CI also installs the wheel into a clean environment and constructs the applicati
 
 ## Specification-driven development
 
-Start with the [SDD guide](docs/sdd/README.md) for the project baseline, reusable templates and a worked analytics example.
+Read the [product master](docs/sdd/master.md) and [order value by brand](docs/sdd/features/order-value-by-brand/feature.md). The [SDD guide](docs/sdd/README.md) contains reusable templates.

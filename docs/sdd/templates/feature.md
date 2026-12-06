@@ -1,10 +1,14 @@
 # <Feature ID> | <Outcome in the user's words>
 
-Status <draft / accepted / implemented / verified> · Owner <team> · Jira <link> · Project baseline <link> · Revision <commit or date>
+Status <draft / accepted / implemented / verified> · Owner <team> · Jira <link> · Product master <link to ../../master.md> · Revision <commit or date>
 
 ## 1. Feature description and scope
 
 As <actor>, I want <capability> so I can <decision or outcome>. Describe the trigger, preconditions, successful output and explicit exclusions. Include a small input with an independently computed result.
+
+| Master rule | Feature rule | Product criterion | Contribution |
+|---|---|---|---|
+| MR-01 | BR-01 | MAC-01 | <which part this feature proves> |
 
 ## 2. Business rules and decisions
 
@@ -16,7 +20,7 @@ Record open questions with owner and impact. Separate proposed assumptions from 
 
 ## 3. Architecture and technology
 
-Link the project baseline. Identify affected repositories, existing objects to reuse, new objects and any deviation with rationale. Specify technology only where it changes implementation or verification.
+Link the product master. Identify affected repositories, existing objects to reuse, new objects and any deviation with rationale. Specify technology only where it changes implementation or verification.
 
 ## 4. Contracts
 
