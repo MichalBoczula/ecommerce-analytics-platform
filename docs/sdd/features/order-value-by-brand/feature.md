@@ -2,6 +2,8 @@
 
 Draft for discussion · Owner analytics platform · [Product master](../../master.md) · [SDD review](https://majk-in-clouds.atlassian.net/browse/KAN-46)
 
+**Release scope** — Azure MVP with DuckDB. Local tests use the same engine and synthetic Gold. In Azure the API reads a published Parquet snapshot from ADLS Gen2. Acceptance requires only the local and Azure paths.
+
 This feature spans several future tasks. EA-01 covers the versioned contracts and reference data. The endpoint, pipeline and connected screen below are proposed designs. No implementation evidence is claimed.
 
 ## User outcome and scope
@@ -16,7 +18,6 @@ As a sales analyst, I want the value of ordered items by brand in PLN for Novemb
 | MR-02 | BR-03 → AC-03 and AC-06 | MAC-01 and MAC-02 verify publication and consistent reads. F-01 owns publication. |
 | MR-03 | BR-04 → AC-04 | F-02 covers the manual path of MAC-04. F-03 adds AI confirmation and MAC-03. |
 | MR-04 | BR-05 → AC-05, BR-02 → AC-07 | Distinguish invalid, empty and unavailable. MAC-02 covers loss of availability. |
-| MR-05 | AC-01 and AC-06 provide reference results | F-05 owns the second adapter and MAC-05. |
 
 ## Rules and reference data
 
