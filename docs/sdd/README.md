@@ -6,14 +6,14 @@ A feature spec should let a business reviewer predict the outcome, a developer l
 
 | File | When to use it |
 |---|---|
-| [Project template](templates/project.md) | Copy once per product. Record stable architecture, technology, conventions and ownership. |
-| [Analytics baseline](project.md) | Shared decisions for the platform, web and infrastructure repositories. |
+| [Master template](templates/master.md) | Copy once per product. Record stable architecture, technology, conventions and ownership. |
+| [Product master](master.md) | Product outcomes, HLD, feature index and shared decisions for the platform, web and infrastructure repositories. |
 | [Feature template](templates/feature.md) | Copy for one observable capability. Keep requirements, object design, tests and tasks together while they fit comfortably. |
-| [Worked example](examples/order-value-by-brand.md) | Review one query from React to Gold, with a manually computed result and failure scenarios. |
+| [Feature F-02](features/order-value-by-brand/feature.md) | Review one query from React to Gold, with a manually computed result and failure scenarios. |
 
 ## Workflow
 
-1. Open a feature folder under `docs/specs/<feature-id>-<slug>/` in the owning repository. Start with `spec.md` from the feature template. Link the Jira card and baseline. Pin the reviewed spec revision in consumer PRs when multiple repositories participate.
+1. Open a feature folder under `docs/sdd/features/<slug>/` in the owning repository. Start with `feature.md` from the feature template. Link the Jira card and master.md. Keep the feature ID in the title and add it to the master index. Pin the reviewed spec revision in consumer PRs when multiple repositories participate.
 2. Write the actor, business decision, example inputs and expected output before selecting classes. Record scope, rules, negative outcomes and testable acceptance criteria. Resolve questions that change the expected result before implementing the affected slice.
 3. Trace the call sequence through the actual objects. Label proposed names. Name the owner of each validation and side effect. Separate background preparation from request execution. Agree on the producer and consumer contract.
 4. Derive tests and small tasks from the criteria. For a larger feature, move design and tasks to sibling `design.md` and `tasks.md` files and link them from the spec. A small change can stay in one file.

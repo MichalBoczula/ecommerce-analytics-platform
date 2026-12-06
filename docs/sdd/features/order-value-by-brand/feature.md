@@ -1,19 +1,30 @@
-# Example | November order value by brand
+# F-02 | Compare ordered item value by brand
 
-Draft for discussion · Owner analytics platform · [Baseline](../project.md) · [SDD review](https://majk-in-clouds.atlassian.net/browse/KAN-45)
+Draft for discussion · Owner analytics platform · [Product master](../../master.md) · [SDD review](https://majk-in-clouds.atlassian.net/browse/KAN-46)
 
-This example spans several future tasks. EA-01 covers the versioned contracts and reference data. The endpoint, pipeline and connected screen below are proposed designs. No implementation evidence is claimed.
+**Release scope** — Azure MVP with DuckDB. Local tests use the same engine and synthetic Gold. In Azure the API reads a published Parquet snapshot from ADLS Gen2. Acceptance requires only the local and Azure paths.
+
+This feature spans several future tasks. EA-01 covers the versioned contracts and reference data. The endpoint, pipeline and connected screen below are proposed designs. No implementation evidence is claimed.
 
 ## User outcome and scope
 
 As a sales analyst, I want the value of ordered items by brand in PLN for November 2026 so I can identify the leading brand. Start with the manual form. Payment reporting, returns, conversion between currencies and AI interpretation are separate features.
+
+## Relationship to the master
+
+| Product rule | Feature rule and criteria | Contribution to product acceptance |
+|---|---|---|
+| MR-01 | BR-01 and BR-02 → AC-01 and AC-02 | MAC-01 verifies the meaning of the amount. |
+| MR-02 | BR-03 → AC-03 and AC-06 | MAC-01 and MAC-02 verify publication and consistent reads. F-01 owns publication. |
+| MR-03 | BR-04 → AC-04 | F-02 covers the manual path of MAC-04. F-03 adds AI confirmation and MAC-03. |
+| MR-04 | BR-05 → AC-05, BR-02 → AC-07 | Distinguish invalid, empty and unavailable. MAC-02 covers loss of availability. |
 
 ## Rules and reference data
 
 | ID | Proposed rule |
 |---|---|
 | BR-01 | Sum quantity × historical unit price per brand at order-item grain. Match exactly one product version per line. Include Created and Paid, exclude Cancelled. |
-| BR-02 | Filter by order creation time from local midnight on 1 November inclusive to local midnight on 1 December exclusive in Europe/Warsaw. Require a single currency. |
+| BR-02 | Filter by order creation time in Europe/Warsaw, start inclusive and end exclusive. Require start before end and a single currency. The November fixture uses 1 November through the start of 1 December. |
 | BR-03 | Publish a complete snapshot after quality checks. Pin it for the entire request. A failed refresh keeps the last complete version available. |
 | BR-04 | Only authorized users can execute an allowed metric and grouping. |
 | BR-05 | Distinguish a valid empty result from an unavailable snapshot. |
@@ -29,7 +40,35 @@ Independent expectation for November is A 200.00, B 130.00, total 330.00 PLN. Th
 
 ## Proposed contracts
 
-The form submits `ordered_item_value`, grouping `brand`, currency `PLN`, start `2026-11-01` and exclusive end `2026-12-01`. The backend defines the timezone. Gold supplies an item key, order creation time, status, historical brand and price, quantity and currency. The result includes exact decimal strings, ordered rows, total, currency, snapshot ID, metric revision and freshness. Sort by value descending then brand ascending. Contract owner to settle wire field names, precision and stable item key in EA-01. The [contract directory](../../../contracts/README.md) currently records intent.
+The form submits `ordered_item_value`, grouping `brand`, currency `PLN`, start `2026-11-01` and exclusive end `2026-12-01`. The backend defines the timezone. Gold supplies an item key, order creation time, status, historical brand and price, quantity and currency. The result includes exact decimal strings, ordered rows, total, currency, snapshot ID, metric revision and freshness. Sort by value descending then brand ascending. Contract owner to settle wire field names, precision and stable item key in EA-01. The [contract directory](../../../../contracts/README.md) currently records intent.
+
+### Proposed wire example
+
+`POST /api/v1/analyses` with authenticated caller context supplied by the backend. The example represents a resolved metric selection from the form. EA-01 will specify how the technical DSL maps to the same logical plan.
+
+```json
+{
+  "metric": "ordered_item_value",
+  "group_by": ["brand"],
+  "currency": "PLN",
+  "start_date": "2026-11-01",
+  "end_date_exclusive": "2026-12-01"
+}
+```
+
+Illustrative success response for the synthetic fixture. The timestamp is the publication time of S1.
+
+```json
+{
+  "metric": "ordered_item_value",
+  "metric_revision": "v1",
+  "snapshot_id": "S1",
+  "published_at": "2026-12-02T09:00:00Z",
+  "currency": "PLN",
+  "rows": [{"brand": "A", "value": "200.00"}, {"brand": "B", "value": "130.00"}],
+  "total": "330.00"
+}
+```
 
 ## Flow through objects
 
@@ -39,12 +78,14 @@ Names below describe proposed responsibilities. The two triggers are independent
 |---|---|---|---|
 | B1 | Airflow DAG → PySpark transform | Orders and versions → historical items in Gold | Missing or duplicate version aborts publication (BR-01). |
 | B2 | Snapshot publisher | Validated Gold → Parquet and manifest | On failure leave current unchanged (BR-03). |
-| F1 | AnalysisPage → useAnalysisFacade → API adapter | Form → structured request | Show loading and retain draft on failure. |
+| F1 | AnalysisPage.onSubmit → useAnalysisFacade.run → AnalysisRepository.run | Form → structured request | Show loading and retain draft on failure. |
 | F2 | FastAPI route → AnalysisService.run_analysis | DTO and trusted caller → application input | Reject invalid structure and unauthenticated caller. |
-| F3 | Service → access policy and metric resolver | Metric, grouping and dates → authorized logical plan | Deny access or unsupported grouping before execution (BR-02, BR-04). |
-| F4 | Service → snapshot reader port → manifest adapter | Published pointer → pinned snapshot | Missing snapshot returns unavailable (BR-03, BR-05). |
-| F5 | QueryExecutor port → DuckDB adapter | Plan and snapshot → grouped exact values | A read failure produces an error. No write or refresh. |
+| F3 | AnalysisService → AccessPolicy.ensure_allowed → MetricResolver.build_plan | Metric, grouping and dates → authorized logical plan | Deny access or unsupported grouping before execution (BR-02, BR-04). |
+| F4 | AnalysisService → SnapshotReader.get_published → manifest adapter | Published pointer → pinned snapshot | Missing snapshot returns unavailable (BR-03, BR-05). |
+| F5 | QueryExecutor.execute → DuckDbQueryExecutor.execute | Plan and snapshot → grouped exact values | A read failure produces an error. No write or refresh. |
 | F6 | Response mapper → facade → chart and table | Result → one shared set of rows and provenance | Empty rows display an empty state (BR-05). |
+
+**State ownership.** React keeps the editable filters in workspace state and the server response in RTK Query. Both result components receive the same response via the facade. A result remains labeled with the filters used to obtain it. Python application services own orchestration, domain policies own metric validation, and the DuckDB adapter binds filter values to parameters. The pipeline runs independently of HTTP.
 
 ## Acceptance criteria and scenarios
 
@@ -58,6 +99,7 @@ The criteria describe behavior. Each scenario supplies a concrete way to prove i
 | AC-04 | BR-04 | A forbidden request stops before executor invocation. |
 | AC-05 | BR-05 | A valid empty period and a missing published snapshot have distinct responses. |
 | AC-06 | BR-01, BR-03 | The chart and table show the same values and identify the published version. |
+| AC-07 | BR-02 | An invalid period returns a validation error before execution. |
 
 | Scenario | Criterion | Given | When | Then | Level |
 |---|---|---|---|---|---|
@@ -69,6 +111,7 @@ The criteria describe behavior. Each scenario supplies a concrete way to prove i
 | TS-06 | AC-05 | Valid S1 with no matching items | Query empty period | HTTP 200, empty rows and total 0.00 | Contract |
 | TS-07 | AC-05 | No published version | Query November | HTTP 503 and no fabricated total | API |
 | TS-08 | AC-06 | S1 contains O1–O4 | Submit the form | Table and chart identify A and B with identical amounts, PLN and S1 visible | Playwright |
+| TS-09 | AC-07 | Start equals exclusive end | Submit the form payload to the API | HTTP 422, zero executor calls | API and service unit |
 
 ## Tasks and verification
 
@@ -76,7 +119,7 @@ The criteria describe behavior. Each scenario supplies a concrete way to prove i
 |---|---|---|---|
 | T-01 | Platform contracts and independent fixture in EA-01 | Agreement on rules and wire format | Contract tests for TS-01, TS-02, TS-03 and TS-06 |
 | T-02 | Pipeline transform and publisher | T-01 | Integration tests TS-01 and TS-04 |
-| T-03 | Application service, route and DuckDB adapter | T-01, use fixture while pipeline is built | Service and adapter tests TS-01–03, TS-05–07 |
+| T-03 | Application service, route and DuckDB adapter | T-01, use fixture while pipeline is built | Service and adapter tests TS-01–03, TS-05–07 and TS-09 |
 | T-04 | React facade, form and result components | T-01 for mock, T-02 and T-03 for integrated run | TS-08 against the published fixture |
 
 No Terraform change is needed for the local slice. Link test paths and CI runs as tasks land. Before accepting the feature, settle the contract questions and confirm inclusion of Created orders with the metric owner. Measure end-to-end behavior on the same fixture after integrating the producer and consumers.
