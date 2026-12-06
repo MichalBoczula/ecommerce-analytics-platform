@@ -1,6 +1,6 @@
 # E-commerce Analytics Platform | Product specification
 
-Status **Product scope reviewed, F-02 local slice merged, F-01 specification accepted, F-03 specification in review** · Owner **Analytics platform** · [KAN-46](https://majk-in-clouds.atlassian.net/browse/KAN-46) · [SDD guide](README.md)
+Status **Product scope reviewed, F-02 local slice merged, F-01 specification accepted, F-03 local implementation in review** · Owner **Analytics platform** · [KAN-46](https://majk-in-clouds.atlassian.net/browse/KAN-46) · [SDD guide](README.md)
 
 ## Product outcome
 

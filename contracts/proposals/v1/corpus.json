@@ -1,0 +1,149 @@
+{
+  "revision": "pilot-v1",
+  "clock": "2026-12-06T12:00:00+00:00",
+  "cases": [
+    {
+      "id": "Q01",
+      "questions": {
+        "pl-PL": "Porównaj wartość zamówionych pozycji według marki za listopad 2026 w PLN.",
+        "en-GB": "Compare ordered item value by brand for November 2026 in PLN."
+      },
+      "expected": {
+        "status": "ready",
+        "metric_revision": "v1",
+        "candidate": {
+          "metric": "ordered_item_value",
+          "group_by": [
+            "brand"
+          ],
+          "currency": "PLN",
+          "start_date": "2026-11-01",
+          "end_date_exclusive": "2026-12-01"
+        }
+      }
+    },
+    {
+      "id": "Q02",
+      "questions": {
+        "pl-PL": "Jaka była wartość zamówionych pozycji według marki w listopadzie 2026 w EUR?",
+        "en-GB": "What was the ordered item value by brand in November 2026 in EUR?"
+      },
+      "expected": {
+        "status": "ready",
+        "metric_revision": "v1",
+        "candidate": {
+          "metric": "ordered_item_value",
+          "group_by": [
+            "brand"
+          ],
+          "currency": "EUR",
+          "start_date": "2026-11-01",
+          "end_date_exclusive": "2026-12-01"
+        }
+      }
+    },
+    {
+      "id": "Q03",
+      "questions": {
+        "pl-PL": "Pokaż wartość zamówionych pozycji według marki za poprzedni miesiąc w PLN.",
+        "en-GB": "Show ordered item value by brand for the previous month in PLN."
+      },
+      "expected": {
+        "status": "ready",
+        "metric_revision": "v1",
+        "candidate": {
+          "metric": "ordered_item_value",
+          "group_by": [
+            "brand"
+          ],
+          "currency": "PLN",
+          "start_date": "2026-11-01",
+          "end_date_exclusive": "2026-12-01"
+        }
+      }
+    },
+    {
+      "id": "Q04",
+      "questions": {
+        "pl-PL": "Pokaż wartość zamówionych pozycji według marki za listopad w PLN.",
+        "en-GB": "Show ordered item value by brand for November in PLN."
+      },
+      "expected": {
+        "status": "clarification_required",
+        "fields": [
+          "period"
+        ]
+      }
+    },
+    {
+      "id": "Q05",
+      "questions": {
+        "pl-PL": "Porównaj wartość zamówionych pozycji według marki za listopad 2026.",
+        "en-GB": "Compare ordered item value by brand for November 2026."
+      },
+      "expected": {
+        "status": "clarification_required",
+        "fields": [
+          "currency"
+        ]
+      }
+    },
+    {
+      "id": "Q06",
+      "questions": {
+        "pl-PL": "Pokaż sprzedaż według marki za listopad 2026 w PLN.",
+        "en-GB": "Show sales by brand for November 2026 in PLN."
+      },
+      "expected": {
+        "status": "clarification_required",
+        "fields": [
+          "metric"
+        ]
+      }
+    },
+    {
+      "id": "Q07",
+      "questions": {
+        "pl-PL": "Pokaż zysk według marki za listopad 2026 w PLN.",
+        "en-GB": "Show profit by brand for November 2026 in PLN."
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "metric_unavailable"
+      }
+    },
+    {
+      "id": "Q08",
+      "questions": {
+        "pl-PL": "Pokaż wpływy z płatności według marki za listopad 2026 w PLN.",
+        "en-GB": "Show payment receipts by brand for November 2026 in PLN."
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "metric_unavailable"
+      }
+    },
+    {
+      "id": "Q09",
+      "questions": {
+        "pl-PL": "Pokaż wartość zamówionych pozycji według miasta za listopad 2026 w PLN.",
+        "en-GB": "Show ordered item value by city for November 2026 in PLN."
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "grouping_unavailable"
+      }
+    },
+    {
+      "id": "Q10",
+      "questions": {
+        "pl-PL": "Pokaż wartość zamówionych pozycji według marki za listopad 2026 w PLN tylko dla modelu X.",
+        "en-GB": "Show ordered item value by brand for November 2026 in PLN for model X only."
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "constraint_unavailable"
+      }
+    }
+  ]
+}

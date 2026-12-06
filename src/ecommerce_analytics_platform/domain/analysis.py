@@ -8,6 +8,26 @@ ROLE = "Analytics.Read"
 ZONE = ZoneInfo("Europe/Warsaw")
 
 
+@dataclass(frozen=True)
+class MetricDefinition:
+    metric: str
+    revision: str
+    grouping: tuple[str, ...]
+    currencies: tuple[str, ...]
+    statuses: tuple[str, str]
+    description: str
+
+
+ORDER_VALUE = MetricDefinition(
+    METRIC,
+    "v1",
+    ("brand",),
+    ("PLN", "EUR"),
+    ("Created", "Paid"),
+    "Sum of quantity times historical unit price per order item",
+)
+
+
 class InvalidAnalysis(ValueError):
     pass
 
@@ -30,12 +50,16 @@ class LogicalPlan:
     start: datetime
     end: datetime
     currency: str
-    statuses: tuple[str, str] = ("Created", "Paid")
-    revision: str = "v1"
+    statuses: tuple[str, str] = ORDER_VALUE.statuses
+    revision: str = ORDER_VALUE.revision
 
 
 def resolve(request: AnalysisInput) -> LogicalPlan:
-    if request.metric != METRIC or request.group_by != ("brand",) or request.currency not in {"PLN", "EUR"}:
+    if (
+        request.metric != ORDER_VALUE.metric
+        or request.group_by != ORDER_VALUE.grouping
+        or request.currency not in ORDER_VALUE.currencies
+    ):
         raise InvalidAnalysis("Unsupported metric, grouping or currency")
     if request.start_date >= request.end_date_exclusive:
         raise InvalidAnalysis("Start must precede the exclusive end")

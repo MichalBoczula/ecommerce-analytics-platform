@@ -27,6 +27,11 @@ jobs:
       - run: uv run --locked --group pipeline pytest
         env:
           SPARK_LOCAL_IP: 127.0.0.1
+      - run: uv run --locked python -m scripts.evaluate_proposals > "$RUNNER_TEMP/proposals.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-proposal-evaluation
+          path: ${{ runner.temp }}/proposals.json
       - run: uv build
       - name: Verify the installed wheel
         run: |

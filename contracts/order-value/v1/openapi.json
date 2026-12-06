@@ -125,6 +125,57 @@
         "title": "AnalysisResponse",
         "type": "object"
       },
+      "ClarificationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldName"
+            },
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "status": {
+            "const": "clarification_required",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "fields",
+          "message"
+        ],
+        "title": "ClarificationResponse",
+        "type": "object"
+      },
+      "FieldName": {
+        "enum": [
+          "metric",
+          "group_by",
+          "period",
+          "currency"
+        ],
+        "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -138,6 +189,68 @@
         ],
         "title": "HealthResponse",
         "type": "object"
+      },
+      "Locale": {
+        "enum": [
+          "pl-PL",
+          "en-GB"
+        ],
+        "type": "string"
+      },
+      "QuestionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "question": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "locale"
+        ],
+        "title": "QuestionRequest",
+        "type": "object"
+      },
+      "ReadyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate": {
+            "$ref": "#/components/schemas/AnalysisRequest"
+          },
+          "metric_revision": {
+            "const": "v1",
+            "title": "Metric Revision",
+            "type": "string"
+          },
+          "status": {
+            "const": "ready",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "metric_revision",
+          "candidate"
+        ],
+        "title": "ReadyResponse",
+        "type": "object"
+      },
+      "Reason": {
+        "enum": [
+          "metric_unavailable",
+          "grouping_unavailable",
+          "period_unavailable",
+          "currency_unavailable",
+          "constraint_unavailable"
+        ],
+        "type": "string"
       },
       "Row": {
         "properties": {
@@ -156,6 +269,70 @@
           "value"
         ],
         "title": "Row",
+        "type": "object"
+      },
+      "UnsupportedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Reason"
+          },
+          "status": {
+            "const": "unsupported",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "message"
+        ],
+        "title": "UnsupportedResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
         "type": "object"
       }
     },
@@ -215,6 +392,80 @@
           }
         ],
         "summary": "Run Analysis"
+      }
+    },
+    "/api/v1/analysis-proposals": {
+      "post": {
+        "operationId": "interpretQuestion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "clarification_required": "#/components/schemas/ClarificationResponse",
+                      "ready": "#/components/schemas/ReadyResponse",
+                      "unsupported": "#/components/schemas/UnsupportedResponse"
+                    },
+                    "propertyName": "status"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ReadyResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ClarificationResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnsupportedResponse"
+                    }
+                  ],
+                  "title": "Response Interpretquestion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "description": "Invalid provider output"
+          },
+          "503": {
+            "description": "Interpreter unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Interpret Question"
       }
     },
     "/health/live": {
