@@ -1,6 +1,6 @@
 # F-01 | Publish a recoverable order items snapshot
 
-Draft for review · [KAN-48](https://majk-in-clouds.atlassian.net/browse/KAN-48) · [Product master](../../master.md) · Consumer [F-02](../order-value-by-brand/feature.md)
+Specification accepted, implementation pending · [KAN-48](https://majk-in-clouds.atlassian.net/browse/KAN-48) · [Product master](../../master.md) · Consumer [F-02](../order-value-by-brand/feature.md)
 
 ## Outcome and boundaries
 
